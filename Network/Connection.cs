@@ -116,6 +116,12 @@ public class Connection : IDisposable
 				while (bytesToReceive > 0 && !this.tokenSource.IsCancellationRequested)
 				{
 					int availableBytes = Math.Min(this.client.Available, Math.Min(ReadBufferSize, bytesToReceive));
+					if (availableBytes <= 0)
+					{
+						await Task.Delay(10, this.tokenSource.Token);
+						continue;
+					}
+
 					await this.stream.ReadExactlyAsync(data, bytesReceived, availableBytes, this.tokenSource.Token);
 
 					bytesReceived += availableBytes;
